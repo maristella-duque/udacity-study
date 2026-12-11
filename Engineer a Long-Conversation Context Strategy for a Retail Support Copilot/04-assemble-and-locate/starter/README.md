@@ -13,34 +13,41 @@ The defining architectural choice is **application-side context engineering**: t
 
 ## Context-window anatomy
 
-<!-- TODO (Exercise 4): Replace this section with the five-layer context-window
-     anatomy diagram (system prompt → CLAUDE.md → memory → conversation history
-     → current turn) AND a one-paragraph note locating *this project's* work on
-     one specific layer. The diagram can be ASCII or Mermaid — the point is
-     that a reviewer can read a labeled box and find the corresponding section
-     of `runs/<id>/context.md`. -->
+    +---------------------------------------------+
+    | 1. System prompt                            |
+    +---------------------------------------------+
+    | 2. CLAUDE.md (project instructions)         |
+    +---------------------------------------------+
+    | 3. Memory (durable facts across sessions)   |
+    +---------------------------------------------+
+    | 4. Conversation history   <-- THIS PROJECT  |
+    |    - # Case Facts                           |
+    |    - # Resolved: Refund inquiry             |
+    |    - # Resolved: Subscription cancellation  |
+    |    - # Active issue: Payment-method update  |
+    +---------------------------------------------+
+    | 5. Current turn (new user message)          |
+    +---------------------------------------------+
+
+This project works on layer 4, the conversation history. The harness replaces the raw 48-turn transcript with the four labeled sections shown above, so each box can be found under the matching header in runs/<id>/context.md. The other layers are left untouched.
 
 ## Why this layout?
 
-<!-- TODO (Exercise 4): Replace this section with 3-5 sentences naming WHY
-     case facts sit at the top, resolved summaries sit in the middle, and the
-     active segment sits verbatim at the bottom. Cite at minimum:
-       (a) the "lost in the middle" attention effect,
-       (b) the resolved-vs-active fidelity tradeoff, and
-       (c) the pass-complete-history baseline this project deliberately deviates
-           from (only for resolved threads, where coherence is no longer load-
-           bearing). The "scratchpad" synonym for the case-facts block is worth
-           naming. -->
+Case facts sit at the top because models attend best to the boundaries of the context and worse to the middle (the "lost in the middle" effect), so the structured facts that must never be missed, also called the scratchpad, go where attention is strongest. Resolved summaries sit in the middle, the lower-attention zone, because those threads are finished and a compressed summary is enough. The active segment sits verbatim at the bottom, next to the new user turn, because of the resolved-vs-active fidelity tradeoff: the open issue needs exact codes and digits, while a closed one does not. The baseline this project deliberately deviates from is passing the complete history, and it does so only for resolved threads, where coherence is no longer load-bearing.
 
 ## Before / after token budget
 
-<!-- TODO (Exercise 4): Replace this section with a one-line statement of the
-     token-counting methodology actually used (sourced from `tokens.methodology()`
-     and recorded in `budget.json`), followed by a Markdown table populated from
-     `runs/<id>/budget.json` showing per-section + assembled total + baseline +
-     reduction-percentage. The table is *sourced from* `budget.json`, not
-     narrated — anyone re-running the pipeline should regenerate the same table
-     (modulo a few percent of drift if the Anthropic endpoint is used). -->
+Token counts use: Anthropic messages.count_tokens endpoint (model-authoritative). Source: runs/20261211-144437/budget.json.
+
+| Section | Tokens |
+|---|--:|
+| case_facts | 204 |
+| resolved_refund | 377 |
+| resolved_subscription | 476 |
+| active | 15789 |
+| **Assembled total** | **16828** |
+| Baseline (full transcript) | 38708 |
+| **Reduction** | **56.53%** |
 
 ## Eval results
 
