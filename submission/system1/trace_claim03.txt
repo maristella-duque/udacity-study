@@ -1,0 +1,5 @@
+1 tool_use ['lookup_policy', 'record_claim_fact', 'record_claim_fact', 'record_claim_fact']
+2 tool_use ['request_clarification']
+3 tool_use ['record_claim_fact', 'classify_claim', 'assess_severity']
+4 tool_use ['route_to_adjuster']
+5 end_turn []
