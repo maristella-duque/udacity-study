@@ -1,0 +1,2 @@
+total in warm store : 40
+returned by SQL slice: 17
